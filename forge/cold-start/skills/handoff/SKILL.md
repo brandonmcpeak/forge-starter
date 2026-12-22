@@ -13,14 +13,14 @@ long for quality to hold, or when the next phase belongs in its own session.
 
 ## For someone who just wants to pick up later
 
-When the Forge starter note is loaded, or the person works in a My Claude folder, do this instead of the steps below:
+When the Forge starter note is loaded, or the person works in a My AI folder, do this instead of the steps below:
 
-1. Write the note, with no questions, to the `Handoffs` folder in their My Claude folder (the starter note says where
+1. Write the note, with no questions, to the `Handoffs` folder in their My AI folder (the starter note says where
    that is). Name it `YYYY-MM-DD Short plain title.md`. Same day, same subject: update that note instead.
 2. Use four plain headings: **What this is about**, **Where it stands**, **What to do next** (one thing), and **Good to
    know** (what was decided, what did not work, and the full path of each file involved). Skip a heading with nothing under it.
 3. Say it is saved, then give one line to paste into the next chat, in its own box:
-   `Pick up from my note "<file name>".` In a chat opened in the My Claude folder, "pick up where we left off" is enough.
+   `Pick up from my note "<file name>".` In a chat opened in the My AI folder, "pick up where we left off" is enough.
 
 **Picking up:** read the newest note there (or the one they name), say in two sentences where things stand, and start on
 "What to do next".

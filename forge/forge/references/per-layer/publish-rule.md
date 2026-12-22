@@ -14,7 +14,7 @@ Deploy a rule from staging to the rule home (see `forge/references/per-layer/bui
 
 **No `~/.claude/rules-conditional/` folder (no rule router):**
 1. Show the person the finished rule in chat and ask for a yes.
-2. On the yes, write it to `~/.claude/rules/my-claude/<topic>.md`. Leave out `release:`, `load_scope` and the friction log section.
+2. On the yes, write it to the rule home: "My rules" in the `AGENTS.md` of the person's My AI folder, one bullet for one rule, or `~/.claude/rules/my-claude/<topic>.md` if they have no such folder. Leave out `release:`, `load_scope` and the friction log section.
 3. Read the file back to confirm it is there. Tell them it works in every NEW chat, and give them one sentence to try there that should show the rule working.
 
 **Where a rule router exists:**

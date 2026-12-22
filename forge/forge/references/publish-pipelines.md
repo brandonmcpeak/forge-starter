@@ -24,7 +24,7 @@ Each harness layer has a distinct deployment surface, governance requirement, an
 | Layer | Deploy target | Governance gate | Session restart? |
 |---|---|---|---|
 | hook | `~/.claude/hooks/<name>.js` + `~/.claude/settings.json` (a prompt hook with no Node: `settings.json` only) | governance-pause marker fresh <30 min, where required | **YES** |
-| rule | The rule home: `~/.claude/rules/my-claude/<topic>.md`, or `~/.claude/rules-conditional/<topic>.md` + a trigger and plain-path pointer where a rule router exists | governance-pause marker, where required | Start a new chat (with a rule router: no, read at next prompt) |
+| rule | The rule home: "My rules" in the `AGENTS.md` of the person's My AI folder, or `~/.claude/rules/my-claude/<topic>.md` without one, or `~/.claude/rules-conditional/<topic>.md` + a trigger and plain-path pointer where a rule router exists | governance-pause marker, where required | Start a new chat (with a rule router: no, read at next prompt) |
 | skill | `~/.claude/skills/<name>/`, or plugin manifest entry + plugin install | none | **YES** |
 | agent | `~/.claude/agents/<name>.md` OR `<plugin>/agents/<name>.md` | governance-pause for user-level, where required | **YES** for user-level |
 | mcp | wrapper skill (skill pipeline) + MCP server in `~/.claude.json` | show the person the server entry and what it runs; write it on their yes | **YES** (MCP servers restart) |
@@ -84,7 +84,7 @@ staging/rules/<topic>.md
   ├─ Governance-pause marker check
   │
   ├─ Deploy
-  │   - no rule router: write it to ~/.claude/rules/my-claude/<topic>.md, and stop here
+  │   - no rule router: write it under "My rules" in their My AI file (without one: ~/.claude/rules/my-claude/<topic>.md), and stop here
   │   - rule router: copy staging/rules/<topic>.md → ~/.claude/rules-conditional/<topic>.md
   │   - if globally applicable: add a trigger + plain-path pointer to ~/.claude/AGENTS.md
   │   - if subtree-scoped: add it to AGENTS.md at the right root

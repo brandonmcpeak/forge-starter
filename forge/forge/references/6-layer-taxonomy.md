@@ -10,7 +10,7 @@ Forge models the Claude Code agent harness as 6 distinct layers, each with its o
 | Layer | Where it lives | Enforcement model | Activation |
 |---|---|---|---|
 | **hook** | `~/.claude/hooks/<event>.js` | **Deterministic** — the host runs the hook on every matching event | Event-driven (host invokes) |
-| **rule** | The rule home: `~/.claude/rules/my-claude/<topic>.md`, or `~/.claude/rules-conditional/<topic>.md` where a rule router exists (see `forge/references/per-layer/build-rule.md`) | **Declarative** — the agent reads the rule and (mostly) applies it | Loaded in every new chat, or only with matching files (`paths:`), or through the router's index |
+| **rule** | The rule home: "My rules" in the `AGENTS.md` of the person's My AI folder, or `~/.claude/rules/my-claude/<topic>.md` without one, or `~/.claude/rules-conditional/<topic>.md` where a rule router exists (see `forge/references/per-layer/build-rule.md`) | **Declarative** — the agent reads the rule and (mostly) applies it | Loaded in every new chat, or only with matching files (`paths:`), or through the router's index |
 | **skill** | `~/.claude/skills/<name>/SKILL.md` (or plugin-bundled) | **Procedural** — multi-step workflow with progressive disclosure | Intent activation (description match) or `/<command>` |
 | **agent** | `~/.claude/agents/<name>.md` (or plugin-bundled) | **Specialist** — restricted-tool sub-agent with focused context | Spawned by parent agent for context isolation or parallel work |
 | **mcp** | wrapper skill in `~/.claude/skills/` + MCP server in `~/.claude.json` | **Tool-mediated** — wrapper invokes MCP tools; verdict-not-data discipline | Via the wrapper skill's activation |

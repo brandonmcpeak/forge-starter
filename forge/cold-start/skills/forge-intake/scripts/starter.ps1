@@ -2,23 +2,26 @@
 # starter.ps1: put the Forge starter in, look at it, or take it out. Windows.
 # The Mac twin is starter.sh. Keep the two in step: same words in, same words out, same record.
 #
-#   powershell -NoProfile -ExecutionPolicy Bypass -File starter.ps1 install | status | finish | undo [--put-back PATH]...
-#   With install, status or undo: --my-claude PATH    the person has just said that this folder is their My Claude (they moved it)
-#   With install:     --new-my-claude     they want a new, empty one instead
+#   powershell -NoProfile -ExecutionPolicy Bypass -File starter.ps1 install | status | finish | undo [--stop-following] [--put-back PATH]...
+#   undo keeps their words, and their AI tools keep following them through a few lines each (connect.ps1). --stop-following takes those out
+#   With install, status or undo: --my-ai PATH    the person has just said that this folder is their My AI (they moved it)
+#   With install:     --new-my-ai     they want a new, empty one instead
 #
 # Works in the PowerShell that comes with Windows (5.1). No Python, Node or Git, and nothing is downloaded.
 # Three kinds of thing, never mixed:
 #   OURS    the plugin folder, one always-loaded note, the record folder
-#   THEIRS  .claude\rules\my-claude and the "My Claude" folder. Nothing here ever deletes a file of theirs. If they want
+#   THEIRS  .claude\rules\my-claude and the "My AI" folder. Nothing here ever deletes a file of theirs. If they want
 #           their words gone, undo tells them which folders to drag to the Recycle Bin, and they do it themselves
 #   OTHERS  everything else in .claude: read to make the list. Only --put-back changes any of it
-# When it is not sure that something is ours, it leaves it alone, or moves it into My Claude, and says so. It never guesses.
-# My Claude is the folder at the recorded place. One that only looks like it may be a copy they made: it is named, never used.
+# When it is not sure that something is ours, it leaves it alone, or moves it into My AI, and says so. It never guesses.
+# My AI is the folder at the recorded place. One that only looks like it may be a copy they made: it is named, never used.
 # Plain ASCII on purpose: Windows PowerShell 5.1 misreads anything else in a script file.
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2
 
 $Sep       = [string][IO.Path]::DirectorySeparatorChar
+if (-not [IO.File]::Exists([IO.Path]::Combine($PSScriptRoot, 'connect.ps1'))) { [Console]::Out.WriteLine('STOPPED: the starter folder is incomplete: connect.ps1 is missing. Unzip it again. Nothing was changed.'); exit 1 }
+. ([IO.Path]::Combine($PSScriptRoot, 'connect.ps1'))      # what points their AI tools at My AI: every function that starts with Pt
 # These two stand in for PowerShell's own, which stop with an error when a path is on a disk that is not there now.
 function Join-Path([string]$a, [string]$b) {
   if ($Sep -eq '\') { $a = $a.Replace('/', '\'); $b = $b.Replace('/', '\') }
@@ -47,13 +50,14 @@ $State     = Join-Path $ClaudeDir 'forge-starter'
 $Receipt   = Join-Path $State 'receipt.txt'            # how things were before. Its last line is end=ok, or it is not whole
 $Shipped   = Join-Path $State 'shipped.txt'            # every file we put in the plugin folder: hash, size, path
 $Ever      = Join-Path $State 'ours.txt'               # the same for every version that may be in incoming or old. Only there while an install is under way
-$Aside     = Join-Path $State 'not-ours'               # files of theirs that were in the way of an install, until My Claude can take them
+$Aside     = Join-Path $State 'not-ours'               # files of theirs that were in the way of an install, until My AI can take them
 $Pages     = Join-Path $State 'pages.txt'              # and the pages we wrote elsewhere: hash, size, short name
 $Originals = Join-Path $State 'originals'
 $Mark      = '.made-by-forge'
 $Page      = 'What Forge added.md'
 $Left      = 'What is left.md'
 $Saved     = 'Saved from the starter'
+$OldPage   = "11D320246C39A4AAE3795579D5B7294FCC5380C5980910227A17AFB7C94B2E4D`t1139"      # AGENTS.md as version 1.1.0 put it in that folder, then called My Claude: hash, size
 $ListName  = 'files.txt'                               # every file that came in the zip: checksum, size, sha256, path. Made by build_starter.py
 $LookedIn  = 'in Documents, on the Desktop, in the home folder, in OneDrive or in iCloud Drive'      # where Others looks when asked to look wide
 $Junk      = @('.DS_Store', 'desktop.ini', 'Thumbs.db')
@@ -66,12 +70,13 @@ $Src       = $Src.TrimEnd('\', '/')
 $Utf8      = New-Object Text.UTF8Encoding($false)
 $Sha       = New-Object Security.Cryptography.SHA256CryptoServiceProvider
 $AnyCase   = [StringComparison]::OrdinalIgnoreCase
-$script:Base   = ''                                    # the My Claude folder
-$script:Asked  = ''                                    # the folder the person has just said is their My Claude
+$script:Base   = ''                                    # the My AI folder
+$script:Asked  = ''                                    # the folder the person has just said is their My AI
 $script:Fresh  = $false                                # they want a new one
-$script:NotFound = ''                                  # a My Claude that was not there any more when a new one was made
+$script:NotFound = ''                                  # a My AI that was not there any more when a new one was made
 $script:HasOurs = $null                                # does the plugin folder hold a file of ours? Looked up once
 $script:Unseen = @()                                   # folders that could not be listed
+$script:Points = @()                                   # what connecting said
 $script:Alone  = @()                                   # what we did not remove, because it is not surely ours
 
 try { [Console]::OutputEncoding = $Utf8 } catch { }
@@ -226,7 +231,7 @@ function Half-Done {                   # an install that was cut off while copyi
   return ((Is-Dir (Join-Path $State 'incoming')) -or (Is-File "$Receipt.part"))
 }
 
-# ---- the My Claude folder ----
+# ---- the My AI folder ----
 function Mark-Base { Write-Lines (Join-Path $script:Base $Mark) @('The Forge starter made this folder.', "made_for=$script:Base", "made_by=$ClaudeDir") }
 function Marked([string]$dir) {        # without the mark this very setup wrote, a folder is somebody's own, whatever its name
   try { return ([bool]$dir -and (@(Read-Lines (Join-Path $dir $Mark)) -contains "made_by=$ClaudeDir") -and (Can-List $dir)) } catch { return $false }      # one we cannot read
@@ -239,8 +244,8 @@ function Can-Write([string]$dir) {
 function Pick-HomeBase {               # Documents when we may write there, else the home folder. Never a folder that is already there.
   $root = Documents
   if (-not (Can-Write $root)) { $root = $HomeDir }
-  $n = 1; $b = Join-Path $root 'My Claude'
-  while (There $b) { $n++; $b = Join-Path $root "My Claude $n" }
+  $n = 1; $b = Join-Path $root 'My AI'
+  while (There $b) { $n++; $b = Join-Path $root "My AI $n" }
   return $b
 }
 function Documents { if ($env:FORGE_TEST_HOME) { return (Join-Path $HomeDir 'Documents') } return [Environment]::GetFolderPath('MyDocuments') }
@@ -251,7 +256,7 @@ function Home-Base {                   # where it is: the place the person just 
   if ($script:Asked) { return $script:Asked }
   $b = First-Got 'home_base'; if ($b -and (Marked $b)) { return $b }
   if ($b) { return $b }                # it is not there
-  $own = @(foreach ($d in @(@(Folders-In (Documents) 'My Claude*') + @(Folders-In $HomeDir 'My Claude*') | Sort-Object -Unique)) {      # no record: the folder whose own mark says that this is its place
+  $own = @(foreach ($d in @(@(Folders-In (Documents) 'My AI*') + @(Folders-In $HomeDir 'My AI*') + @(Folders-In (Documents) 'My Claude*') + @(Folders-In $HomeDir 'My Claude*') | Sort-Object -Unique)) {      # no record: the folder whose own mark says that this is its place
     if ((Marked $d) -and -not (Is-LinkAt $d) -and @(Read-Lines (Join-Path $d $Mark)) -contains "made_for=$d") { $d } })
   if ($own.Count -eq 1) { return $own[0] }
   return (Pick-HomeBase)
@@ -278,7 +283,7 @@ function Real-Path([string]$p) {       # with every link on the way replaced by 
   } catch { }
   return $p
 }
-function Big-Folder([string]$p) {      # the home folder, Documents, the Desktop, a cloud folder, or any folder that holds one of them, or a whole disk: never My Claude, even with our mark in it
+function Big-Folder([string]$p) {      # the home folder, Documents, the Desktop, a cloud folder, or any folder that holds one of them, or a whole disk: never My AI, even with our mark in it
   $big = @($HomeDir, $ClaudeDir, (Documents), $env:OneDrive, $env:OneDriveCommercial, $env:OneDriveConsumer)
   foreach ($k in 'OneDrive*', 'Dropbox*', 'Google Drive*', 'iCloudDrive') { $big += @(Folders-In $HomeDir $k) }
   foreach ($k in 'Documents', 'Desktop', 'Downloads', 'Pictures', 'Music', 'Videos', 'AppData') { $big += Join-Path $HomeDir $k }
@@ -287,7 +292,7 @@ function Big-Folder([string]$p) {      # the home folder, Documents, the Desktop
   foreach ($x in $big) { if ($x -and ((Holds $p $x) -or (Holds $real (Real-Path $x)))) { return $true } }
   return (Same $p ([IO.Path]::GetPathRoot($p)))
 }
-function Others([bool]$wide) {         # folders that carry this setup's mark but are not at Base: My Claude, moved, or a copy they made. Only the person can tell
+function Others([bool]$wide) {         # folders that carry this setup's mark but are not at Base: My AI, moved, or a copy they made. Only the person can tell
   $b = First-Got 'home_base'; $all = @(Folders-In (Documents) '*')      # OneDrive may have moved Documents since
   if ($b) { $all += @(Folders-In (Split-Path -Parent $b) '*') }
   if ($wide) {
@@ -295,30 +300,30 @@ function Others([bool]$wide) {         # folders that carry this setup's mark bu
     foreach ($k in 'OneDrive*', 'iCloudDrive') { $places += @(Folders-In $HomeDir $k) }
     foreach ($up in $places) { $all += @(Folders-In $up '*') }
   }
-  else { $all += @(Folders-In $HomeDir 'My Claude*') }
+  else { $all += @(Folders-In $HomeDir 'My AI*') + @(Folders-In $HomeDir 'My Claude*') }
   foreach ($d in @($all | Sort-Object -Unique)) { if ((Marked $d) -and -not (Is-LinkAt $d) -and -not (Same $d $script:Base) -and -not (Big-Folder $d)) { $d } }
 }
-function Where-Is($found) {            # My Claude is not at its place: say so, and name what could be it
-  if (Was-Made) { Say "MY CLAUDE IS NOT WHERE IT WAS: $(First-Got 'home_base')" }
+function Where-Is($found) {            # My AI is not at its place: say so, and name what could be it
+  if (Was-Made) { Say "MY AI IS NOT WHERE IT WAS: $(First-Got 'home_base')" }
   Say-All $found 'COULD BE IT, OR A COPY THEY MADE: '
 }
-function Named([string]$given) {       # --my-claude: the person has just said that this folder is the one
+function Named([string]$given) {       # --my-ai: the person has just said that this folder is the one
   $no = 'Nothing was changed.'; $p = $given; if ($Sep -eq '\') { $p = $p.Replace('/', '\') }; $p = $p.TrimEnd('\', '/'); $q = $p + $Sep
-  if (-not $p -or -not [IO.Path]::IsPathRooted($p)) { Fail "--my-claude needs the full path of a folder. $no" }
+  if (-not $p -or -not [IO.Path]::IsPathRooted($p)) { Fail "--my-ai needs the full path of a folder. $no" }
   if ($q.Contains($Sep + '..' + $Sep) -or $q.Contains($Sep + '.' + $Sep) -or $q.LastIndexOf($Sep + $Sep) -gt 0) { Fail "that path is not plain: $given. $no" }
   $full = ''; try { $full = [IO.Path]::GetFullPath($p) } catch { }
   if (-not (Same $p $full)) { Fail "that path is not plain: $given. $no" }      # a dot at the end, or no drive in front: Windows opens it, but it is not the name of a folder
-  if (-not (Is-Dir $p) -or (Is-LinkAt $p) -or -not (Marked $p)) { Fail "$given does not carry this setup's mark, so it is not a My Claude folder we made. $no" }
-  if (Big-Folder $p) { Fail "$given holds much more than My Claude, so it is not a folder to name here. $no" }
+  if (-not (Is-Dir $p) -or (Is-LinkAt $p) -or -not (Marked $p)) { Fail "$given does not carry this setup's mark, so it is not a My AI folder we made. $no" }
+  if (Big-Folder $p) { Fail "$given holds much more than My AI, so it is not a folder to name here. $no" }
   $b = First-Got 'home_base'
   if ($b -and (Marked $b)) {
-    if (-not (Same $b $p)) { Fail "My Claude is at $b, where it belongs, so $given is a copy. $no They can put a copy in the Recycle Bin themselves." }
+    if (-not (Same $b $p)) { Fail "My AI is at $b, where it belongs, so $given is a copy. $no They can put a copy in the Recycle Bin themselves." }
     $p = $b
   }
   $script:Asked = $p
 }
 function Can-List([string]$d) { try { foreach ($x in [IO.Directory]::EnumerateFileSystemEntries($d)) { break }; return $true } catch { return $false } }
-function Cannot-Look {                 # the folder in the way, when this computer does not let us look at My Claude
+function Cannot-Look {                 # the folder in the way, when this computer does not let us look at My AI
   $p = $script:Asked; if (-not $p) { $p = First-Got 'home_base' }
   if (-not $p) { return '' }
   $d = $p; while ($d -and -not (Is-Dir $d)) { $d = Split-Path -Parent $d }
@@ -328,15 +333,15 @@ function Cannot-Look {                 # the folder in the way, when this comput
 }
 function Stop-IfBlocked {
   $x = Cannot-Look; if (-not $x) { return }
-  Fail "this computer does not let Claude look into $x, so nobody can see what is in My Claude. Nothing was changed. To switch it back on: right-click that folder, choose Properties, then Security, and check that you may read it. Then say it again."
+  Fail "this computer does not let Claude look into $x, so nobody can see what is in My AI. Nothing was changed. To switch it back on: right-click that folder, choose Properties, then Security, and check that you may read it. Then say it again."
 }
 function Base-Lines {                  # what the record says about where it is
   $old = First-Got 'home_base'; "home_base=$script:Base"
   if ($old -and -not (Same $old $script:Base)) { "was_base=$old" }
 }
-function Made-Base { Save-Receipt (@(Read-Lines $Receipt) + "base_made=$script:Base") }      # from now on, a My Claude that is not there was moved or deleted
+function Made-Base { Save-Receipt (@(Read-Lines $Receipt) + "base_made=$script:Base") }      # from now on, a My AI that is not there was moved or deleted
 
-function Bases { return , (As-Set @(@(Got 'home_base') + @(Got 'was_base') + $script:Base | Where-Object { $_ })) }      # every place My Claude has had
+function Bases { return , (As-Set @(@(Got 'home_base') + @(Got 'was_base') + $script:Base | Where-Object { $_ })) }      # every place My AI has had
 function Ours-At([string]$b) {         # not a folder of their own, or a copy, that sits there now
   if (-not (Is-Dir $b)) { return $true }
   return ((Same $b $script:Base) -and (Marked $b))
@@ -406,7 +411,7 @@ function Held {                        # files of theirs in the record's own wor
     }
   }
 }
-function Keep-Held {                   # an install empties those folders before My Claude is there to save anything in. So put theirs beside them first
+function Keep-Held {                   # an install empties those folders before My AI is there to save anything in. So put theirs beside them first
   foreach ($f in @(Held)) {
     if (Is-Inside $f $Aside) { continue }
     $to = Free-Place $Aside (Rel $f $State)
@@ -437,33 +442,36 @@ function Free-Place([string]$dir, [string]$name) {      # a place in this folder
   }
   Fail "could not make a place for $name in $dir. The starter is still in place."
 }
-function Set-Aside([string]$from, [string]$name, [bool]$copy) {      # into My Claude, never over anything. Says where
-  if (-not (Marked $script:Base)) {    # somewhere to put it, when My Claude is gone
-    $script:Base = Pick-HomeBase; Make-Folder $script:Base; Mark-Base
-  }
+function Make-Base { if (-not (Marked $script:Base)) { $script:Base = Pick-HomeBase; Make-Folder $script:Base; Mark-Base } }      # somewhere to put what is theirs, when My AI is gone
+function Set-Aside([string]$from, [string]$name, [bool]$copy) {      # into My AI, never over anything. Says where
+  Make-Base
   $to = Free-Place (Join-Path $script:Base $Saved) $name
   try { if ($copy) { [IO.File]::Copy($from, $to) } else { Move-Any $from $to } }
   catch { Fail "could not save $from first. The starter is still in place. $($_.Exception.GetBaseException().Message)" }
   return $to
 }
-function Save-Extras {                 # move what is theirs into My Claude before the starter's folder is replaced or removed
+function Save-Extras {                 # move what is theirs into My AI before the starter's folder is replaced or removed
   if ((Kit-Here) -and -not (Recorded $Shipped)) {
     $to = Set-Aside $Plugin 'the whole starter folder' $false
-    Say "MOVED INTO MY CLAUDE: $to (the whole starter folder. The list of what we put in it is gone, so nothing in it was deleted)"
+    Say "MOVED INTO MY AI: $to (the whole starter folder. The list of what we put in it is gone, so nothing in it was deleted)"
   }
   $n = 0
   foreach ($f in @(Extras)) {
     $to = Set-Aside $f (Inside-Name $f) $false; $n++
-    if ($n -le 20) { Say "MOVED INTO MY CLAUDE: $to (added, or not the way we wrote it)" }
+    if ($n -le 20) { Say "MOVED INTO MY AI: $to (added, or not the way we wrote it)" }
   }
-  if ($n -gt 20) { Say "MOVED INTO MY CLAUDE: $($n - 20) more, in $(Join-Path $script:Base $Saved)" }
+  if ($n -gt 20) { Say "MOVED INTO MY AI: $($n - 20) more, in $(Join-Path $script:Base $Saved)" }
   if ((State-Ours) -and (Is-Dir $Aside) -and -not (Is-LinkAt $Aside) -and -not @(Files-In $Aside).Count) { [void](Remove-Tree $Aside) }
 }
-function Save-Page([string]$name, [string]$p) {      # a page of ours in My Claude that was changed is theirs now
-  if ((Is-File $p) -and -not (As-Written $name $p)) { $to = Set-Aside $p (Split-Path -Leaf $p) $false; Say "MOVED INTO MY CLAUDE: $to (not the way we wrote it)" }
+function Save-Page([string]$name, [string]$p) {      # a page of ours in My AI that was changed is theirs now
+  if ((Is-File $p) -and -not (As-Written $name $p)) { $to = Set-Aside $p (Split-Path -Leaf $p) $false; Say "MOVED INTO MY AI: $to (not the way we wrote it)" }
+}
+function Only-Ours {                    # what points Claude Code at My AI, with nothing of theirs in it, also not between our marks
+  $p = Pt-File 'claude'; if (-not (Pt-Pointed $p) -or (Is-LinkAt $p)) { return $false }
+  $raw = Pt-Read $p; return ((Pt-Without $raw) -eq '' -and -not (Pt-Touched (Pt-Block $raw)))
 }
 function Their-Words {                 # files in my-claude that were not there before the starter
-  $old = As-Set (Got 'before_words')
+  $old = As-Set (Got 'before_words'); [void]$old.Add('my-ai.md.forge-part'); if (Only-Ours) { [void]$old.Add('my-ai.md') }
   if (Is-LinkAt $Words) { return }      # a link: what it points at is theirs, and so is the link
   $blind = @(Got 'blind')
   foreach ($f in @(Files-In $Words)) { if (-not $old.Contains((Rel $f $Words)) -and -not (Is-Blind (Rel $f $ClaudeDir) $blind)) { $f } }
@@ -484,10 +492,10 @@ function Theirs {                      # every file that holds the person's own 
 
 # ---- install ----
 function Missing-Levels([string]$dir) { $d = $dir; while ($d -and -not (Is-Dir $d)) { $d; $d = Split-Path -Parent $d } }
-function Filled([string]$from) { return [IO.File]::ReadAllText($from, $Utf8).Replace('{{MY_CLAUDE}}', $script:Base) }
+function Filled([string]$from) { return [IO.File]::ReadAllText($from, $Utf8).Replace('{{MY_AI}}', $script:Base) }
 function Choose-Base {                 # sets Base and NotFound: the folder the person named, the recorded one, or a new one. Asks when only they can tell
   $known = First-Got 'home_base'
-  if ($script:Fresh) { if ($known -and (Marked $known)) { Fail "My Claude is at $known already. Nothing was changed." } }
+  if ($script:Fresh) { if ($known -and (Marked $known)) { Fail "My AI is at $known already. Nothing was changed." } }
   elseif ($script:Asked) { $script:Base = $script:Asked; return }
   elseif ($known -and (Marked $known)) { $script:Base = $known; return }
   else {
@@ -495,7 +503,7 @@ function Choose-Base {                 # sets Base and NotFound: the folder the 
     if ($known -and -not $found.Count -and (Empty-Dir $known) -and -not (Is-LinkAt $known)) { return }      # an earlier install stopped just before the mark
     if ($was -or $found.Count) {
       Where-Is $found
-      Fail 'only they can tell which folder is theirs, so ask them. Nothing was changed. Then say it again with --my-claude and the full path of their folder, or with --new-my-claude to make a new, empty one.'
+      Fail 'only they can tell which folder is theirs, so ask them. Nothing was changed. Then say it again with --my-ai and the full path of their folder, or with --new-my-ai to make a new, empty one.'
     }
   }
   if (Was-Made) { $script:NotFound = $known }
@@ -505,27 +513,32 @@ function Place-Base {                  # the folder itself, its mark, and that i
   Make-Folder $script:Base; Mark-Base; Made-Base
   Make-Folder (Join-Path $script:Base 'Problem log'); Make-Folder (Join-Path $script:Base 'Handoffs')
 }
-function Write-Pages([string]$from) {  # our note and the first pages in My Claude, from this starter folder
+function Write-Pages([string]$from) {  # our note and the first pages in My AI, from this starter folder
   $kit = Join-Path $from 'cold-start'
   Put-Page 'note' $Note (Filled (Join-Path (Join-Path $kit 'always-on') 'forge-starter.md'))
+  # An older setup keeps its folder, its name and every word. Only our own old AGENTS.md, with not a letter changed, makes place for the new one
+  $first = Join-Path $script:Base 'AGENTS.md'
+  if ((Is-File $first) -and -not (Is-LinkAt $first) -and (Hash-Of $first) -eq $OldPage) { [IO.File]::WriteAllText($first, (Filled (Join-Path (Join-Path $kit 'home-base') 'AGENTS.md')), $Utf8) }
   foreach ($f in 'AGENTS.md', 'CLAUDE.md', 'Working notes.md') {
     $to = Join-Path $script:Base $f; if (-not (There $to)) { [IO.File]::WriteAllText($to, (Filled (Join-Path (Join-Path $kit 'home-base') $f)), $Utf8) }
   }
   $p = Join-Path $script:Base $Left; Save-Page 'left' $p; if (Is-File $p) { [IO.File]::Delete($p) }
+  $script:Points = @()                 # Claude Code reads My AI, and so does every tool that did
+  try { Pt-Refresh $script:Base | ForEach-Object { $script:Points += $_ } } catch { Say-All $script:Points ''; throw }
 }
-function Point-At {                    # the starter is in already, but My Claude is somewhere else now, or a new one is wanted
+function Point-At {                    # the starter is in already, but My AI is somewhere else now, or a new one is wanted
   if (-not (Is-Whole)) { Fail 'the record of how things were before is damaged or gone. Say "undo Forge" first, then set up again. Nothing was changed.' }
   if ((There $Note) -and -not (Note-Here)) { Fail "something else is already at $Note. Nothing was changed. If it is theirs, they can move or rename it, then say it again." }
-  Stop-IfHeld @($Note) 'COULD NOT REPLACE:' 'changed'
+  Stop-IfHeld (@($Note) + @(Pt-Paths)) 'COULD NOT REPLACE:' 'changed'
   Choose-Base
   $l = @(Read-Lines $Receipt | Where-Object { $_ -notmatch '^(home_base|end)=' }) + @(Base-Lines)
   foreach ($n in 'Problem log', 'Handoffs') { $l += @(Missing-Levels (Join-Path $script:Base $n) | ForEach-Object { "made_dir=$_" }) }
   Save-Receipt $l; Place-Base
-  if ((Note-Here) -and -not (As-Written 'note' $Note)) { $to = Set-Aside $Note (Split-Path -Leaf $Note) $false; Say "MOVED INTO MY CLAUDE: $to (not the way we wrote it)" }
-  Write-Pages $Plugin; Say "MY CLAUDE FOLDER: $script:Base"
+  if ((Note-Here) -and -not (As-Written 'note' $Note)) { $to = Set-Aside $Note (Split-Path -Leaf $Note) $false; Say "MOVED INTO MY AI: $to (not the way we wrote it)" }
+  Write-Pages $Plugin; Say "MY AI FOLDER: $script:Base"; Say-All $script:Points ''
 }
 function Do-Install($given) {
-  if (@($given).Count) { Fail 'install takes only --my-claude and a path, or --new-my-claude. Nothing was changed.' }
+  if (@($given).Count) { Fail 'install takes only --my-ai and a path, or --new-my-ai. Nothing was changed.' }
   $manifest = Join-Path (Join-Path $Src '.claude-plugin') 'plugin.json'
   $kit = Join-Path $Src 'cold-start'
   $noteFrom = Join-Path (Join-Path $kit 'always-on') 'forge-starter.md'
@@ -537,7 +550,7 @@ function Do-Install($given) {
   $zip = @(Zip-Lines $Src 'forge/'); if (-not $zip.Count) { Fail "the starter folder is incomplete: $ListName is missing. Unzip it again. Nothing was changed." }
   foreach ($l in $zip) { if (-not (Is-File (Join-Path $Src (Path-Of $l)))) { Fail "the starter folder is incomplete: $(Path-Of $l) is missing. Unzip it again. Nothing was changed." } }
   $listAt = Join-Path $Src $ListName; $zip += (Hash-Of $listAt) + "`t" + $ListName; $zipPaths = As-Set @($zip | ForEach-Object { Path-Of $_ })
-  Stop-IfHeld (@(Files-In $Plugin) + $Note + @(Work-Files)) 'COULD NOT REPLACE:' 'changed'
+  Stop-IfHeld (@(Files-In $Plugin) + $Note + @(Work-Files) + @(Pt-Paths)) 'COULD NOT REPLACE:' 'changed'
   $whole = Is-Whole
   if (-not $whole) {
     if ((Recorded $Receipt) -or (Kit-Here)) { Fail 'the record of how things were before is damaged or gone. Say "undo Forge" first, then set up again. Nothing was changed.' }
@@ -609,8 +622,8 @@ function Do-Install($given) {
 
   $before = @(Got 'before')
   Say "${was}: $have files."
-  Say "MY CLAUDE FOLDER: $script:Base"
-  if ($script:NotFound) { Say "NOT FOUND: their earlier My Claude folder, once at $script:NotFound. This is a new, empty one." }
+  Say "MY AI FOLDER: $script:Base"; Say-All $script:Points ''
+  if ($script:NotFound) { Say "NOT FOUND: their earlier My AI folder, once at $script:NotFound. This is a new, empty one." }
   Say-All @(Files-In $Src | Where-Object { -not $zipPaths.Contains((Rel $_ $Src)) } | Select-Object -First 20) 'NOT FROM THE ZIP, LEFT WHERE IT IS: '
   Say "THEIR OWN CLAUDE SETUP FROM BEFORE: $($before.Count) file(s)"
   Say-All @($before | Select-Object -First 20 | ForEach-Object { Path-Of $_ }) '  '
@@ -628,25 +641,27 @@ function Do-Status {
     if ((Half-Done) -or ($whole -and -not (First-Got 'removed'))) { Say "PART OF AN INSTALL IS HERE: $State (install finishes it, undo clears it)" }
     if (-not (Recorded $Receipt)) {
       if (-not (Is-LinkAt $Words) -and @(Files-In $Words).Count) { Say "RULES CLAUDE STILL FOLLOWS, PERHAPS FROM AN EARLIER SETUP: $Words" }
-      $script:Base = ''; Say-All @(Others $false) 'MY CLAUDE FOLDER FROM AN EARLIER SETUP, OR A COPY: '; return
+      $script:Base = ''; Say-All @(Others $false) 'MY AI FOLDER FROM AN EARLIER SETUP, OR A COPY: '; return
     }
     if (First-Got 'removed') { Say "REMOVED ON $(First-Got 'removed'). Their words were kept, and so was the record of how things were before: $State" }
   } else {
     if (-not $whole) { Say 'THE RECORD OF HOW THINGS WERE BEFORE IS DAMAGED OR GONE: undo still works.' }
-    if ((Kit-Here) -and -not (Recorded $Shipped)) { Say "CANNOT TELL WHAT IS THEIRS IN: $Plugin (undo moves the whole folder into My Claude)" }
+    if ((Kit-Here) -and -not (Recorded $Shipped)) { Say "CANNOT TELL WHAT IS THEIRS IN: $Plugin (undo moves the whole folder into My AI)" }
     Say "OURS (the starter, version $(First-Got 'version'), added $(First-Got 'installed'))"
     if (Our-Plugin) { Say "  $Plugin" }; if (Note-Here) { Say "  $Note" }; if (State-Ours) { Say "  $State" }
   }
   $script:Base = Home-Base; $b = First-Got 'home_base'; $x = Cannot-Look
-  if ($x) { Say "CANNOT LOOK INTO: $x (this computer does not let Claude in, so it cannot see what is in My Claude)" }
+  if ($x) { Say "CANNOT LOOK INTO: $x (this computer does not let Claude in, so it cannot see what is in My AI)" }
   elseif (Marked $script:Base) {
-    if (-not (Same $script:Base $b)) { Say "MY CLAUDE IS AT: $script:Base" }
-    foreach ($d in @(Others $false)) { Say "ALSO HERE, LEFT ALONE: $d (a copy of My Claude, or an earlier one)" }
+    if (-not (Same $script:Base $b)) { Say "MY AI IS AT: $script:Base" }
+    foreach ($d in @(Others $false)) { Say "ALSO HERE, LEFT ALONE: $d (a copy of My AI, or an earlier one)" }
   } else {
-    if (Is-Dir $script:Base) { Say "NOT OURS, LEFT ALONE: $script:Base (it does not carry this setup's mark)" } elseif (-not (Was-Made)) { Say "MY CLAUDE IS NOT THERE: $script:Base" }
+    if (Is-Dir $script:Base) { Say "NOT OURS, LEFT ALONE: $script:Base (it does not carry this setup's mark)" } elseif (-not (Was-Made)) { Say "MY AI IS NOT THERE: $script:Base" }
     Where-Is @(Others $true)
   }
   Say "THEIRS (the person's own words)"; Say-All @(Theirs) '  '
+  Say 'READ MY AI (through a few lines of ours, in this file)'; Say-All @(Pt-List) '  '
+  $mixed = @(Pt-Changed); if ($mixed.Count) { Say 'SOMEONE WROTE BETWEEN OUR LINES THERE (all of it goes into My AI before we change it)'; Say-All $mixed '  ' }
   $from = @(Old-Words); if ($from.Count) { Say 'THEIR RULES FROM BEFORE THE STARTER (never removed)'; Say-All $from '  ' }
   $s = Since
   Say 'MADE IN .claude SINCE THEN (by Forge at their request, or by something else)'; Say-All @(In-Claude $s.New) '  '
@@ -669,27 +684,30 @@ function Download-Says {               # may the folder they downloaded go? Only
   }
 }
 function Do-Finish($given) {
-  if (@($given).Count -or $script:Asked) { Fail 'finish takes nothing after it. Run install with --my-claude first. Nothing was changed.' }
+  if (@($given).Count -or $script:Asked) { Fail 'finish takes nothing after it. Run install with --my-ai first. Nothing was changed.' }
   if (-not (Recorded $Receipt) -or -not (Our-Plugin)) { Fail 'the starter is not installed here.' }
   Stop-IfBlocked; $script:Base = Home-Base
   if (-not (Marked $script:Base)) {
     Where-Is @(Others $true)
-    Fail "the My Claude folder is not at $script:Base any more. Nothing was changed. Ask them where it is, then run install with --my-claude and its full path."
+    Fail "the My AI folder is not at $script:Base any more. Nothing was changed. Ask them where it is, then run install with --my-ai and its full path."
   }
-  $pageAt = Join-Path $script:Base $Page; Save-Page 'page' $pageAt; $s = Since
+  $pageAt = Join-Path $script:Base $Page; Save-Page 'page' $pageAt; $s = Since; $name = Split-Path -Leaf $script:Base      # an older setup has its own name for it
   $t = @('# What Forge added', '', "Added on $(First-Got 'installed'). The starter writes this page. Your words are in the other files.", '',
     '## Your words (yours to keep and change)', '')
   $t += @(Theirs | ForEach-Object { "- $_" })
+  $t += @('', '## The AI tools that read them', ''); $t += @(Pt-List | ForEach-Object { "- $_" })
+  $t += @('', "In each of those files, Forge put a few lines that point to ""AGENTS.md"" in your ""$name"" folder. The rest of the file is as it was.")
   $t += @('', '## The starter', '', 'Don''t delete these yourself: some of it would stay behind. Say "undo Forge" instead.', '', "- $Plugin", "- $Note", "- $State", '')
   if ($s.New.Count) { $t += @('## Made since then', ''); $t += @(In-Claude $s.New | ForEach-Object { "- $_" }); $t += '' }
   $t += @('The starter changed nothing else on this computer.', '',
     '## How to undo it', '',
-    'Open any chat in the Code tab and say "undo Forge". It removes the starter. It keeps your words, and a small record of how things were before.', '',
+    'Say "undo Forge" in a new chat, in any of the AI tools above. It removes the starter. It keeps your words, and a small record of how things were before.', '',
     '## What to try next', '',
-    'Start a new chat: in the Code tab, open the "My Claude" folder. Then try one of these:', '',
-    '- "Log that": when Claude gets something wrong.',
+    "Start a new chat and open the ""$name"" folder in it (in the Claude app: in the Code tab). Then try one of these:", '',
+    '- "Log that": when your AI gets something wrong.',
     '- "Fix it": turns a logged problem into a standing rule.',
     '- "Leave a note for next time": saves where you stopped.',
+    '- "I use another AI too": makes that one follow the same words.',
     '- "What can you do?": shows the rest of the kit, one piece at a time.')
   Put-Page 'page' $pageAt (As-Text $t)
   Say-All $t ''; Say ''; Download-Says
@@ -715,7 +733,7 @@ function Put-Back($paths) {
     Say "PUT BACK: $p"
   }
 }
-function Made-Dirs {                   # folders the starter made, but none inside a My Claude that is a link by now, or somebody else's
+function Made-Dirs {                   # folders the starter made, but none inside a My AI that is a link by now, or somebody else's
   $not = @(foreach ($b in (Bases)) { if ((Is-LinkAt $b) -or (-not (Ours-At $b) -and -not (Empty-Dir $b))) { $b } })
   foreach ($d in @(Got 'made_dir')) { if (@($not | Where-Object { Is-Inside $d $_ }).Count -eq 0) { $d } }
 }
@@ -755,19 +773,28 @@ function Only-Copies {                 # files of theirs that are gone by now, a
 function Do-Undo($given) {
   if (Half-Done) { Clear-Half; return }
   if (-not (In-Place) -or ((Recorded $Receipt) -and -not (Our-Plugin) -and (First-Got 'removed'))) { Fail 'there is no Forge starter here. Nothing was changed.' }
-  $given = @($given); $back = @()
+  $stop = @($given) -contains '--stop-following'; $given = @(@($given) | Where-Object { $_ -ne '--stop-following' }); $back = @()
   for ($i = 0; $i -lt $given.Count; $i += 2) {
-    if ($given[$i] -ne '--put-back' -or $i + 1 -ge $given.Count) { Fail 'undo takes only --put-back and a path. Nothing was changed.' }
+    if ($given[$i] -ne '--put-back' -or $i + 1 -ge $given.Count) { Fail 'undo takes only --stop-following, or --put-back and a path. Nothing was changed.' }
     $back += Want-Back ([string]$given[$i + 1])
   }
   $script:Base = Home-Base; $look = @($Note, (Join-Path $script:Base $Page), (Join-Path $script:Base $Left))
-  if (Our-Plugin) { $look += @(Files-In $Plugin) }; $look += @(Work-Files); Stop-IfHeld $look 'COULD NOT REMOVE:' 'changed'
+  if (Our-Plugin) { $look += @(Files-In $Plugin) }; $look += @(Work-Files); $mixed = @()
+  if ($stop -or -not (Marked $script:Base)) { $look += @(Pt-Paths); $mixed = @(Pt-Changed) }
+  Stop-IfHeld $look 'COULD NOT REMOVE:' 'changed'
   $shut = Cannot-Look
-  if ($shut -and (@(Extras).Count -or $back.Count -or ((Kit-Here) -and -not (Recorded $Shipped)))) { Stop-IfBlocked }      # something of theirs has to go into My Claude first
+  if ($shut -and (($stop -and $mixed.Count) -or @(Extras).Count -or $back.Count -or ((Kit-Here) -and -not (Recorded $Shipped)))) { Stop-IfBlocked }      # something of theirs has to go into My AI first
   $found = $null; $noMark = ''; $gone = ''; if (-not $shut -and -not (Marked $script:Base)) { $found = @(Others $true); if (There $script:Base) { $noMark = $script:Base } elseif (Was-Made) { $gone = $script:Base } }
   Save-Extras; if (Marked $script:Base) { Save-Page 'page' (Join-Path $script:Base $Page) }
-  foreach ($p in $back) { if (Is-File $p) { $to = Set-Aside $p (Split-Path -Leaf $p) $true; Say "COPIED INTO MY CLAUDE: $to ($p, as it was just now)" } }
+  foreach ($p in $back) { if (Is-File $p) { $to = Set-Aside $p (Split-Path -Leaf $p) $true; Say "COPIED INTO MY AI: $to ($p, as it was just now)" } }
   Put-Back $back; $s = Since; $made = @(Made-Dirs)
+  if ($stop -or $gone) {                # with My AI gone, the lines point at nothing
+    if ($mixed.Count) { Make-Base }
+    try { foreach ($t in $PtTools) { Pt-Off $t $true $script:Base | ForEach-Object { Say $_ } } }
+    catch { Say "STOPPED: $($_.Exception.Message)"; Say 'The starter is still in place.'; exit 1 }
+  }
+  if ((Is-Dir $Words) -and -not (Is-LinkAt $Words)) { $half = "$(Pt-File 'claude').forge-part"; if (Is-File $half) { [IO.File]::Delete($half) } }      # half of our own lines, from a time we were cut off
+  $points = @(Pt-List); $mixed = @(Pt-Changed)      # what still reads their words, and where they wrote between our lines
   Remove-Starter; Prune $made
 
   $kept = @(); if (Marked $script:Base) { $kept += $script:Base }
@@ -776,13 +803,13 @@ function Do-Undo($given) {
   $record = State-Ours
   if (Marked $script:Base) {           # only tells. A copy of this folder may carry it too, so it names no folder and asks for nothing
     $leftAt = Join-Path $script:Base $Left; Save-Page 'left' $leftAt
-    Put-Page 'left' $leftAt (As-Text @('# What is left', '',
+    $still = @(); if ($points.Count) { $still = @("- A few lines in each AI tool you connected, so that it still follows them: $(@($points | ForEach-Object { $_.Substring(0, $_.IndexOf(':')) } | Select-Object -Unique) -join ', ').") }
+    Put-Page 'left' $leftAt (As-Text (@('# What is left', '',
       "The Forge starter was removed on $(Today). This page only tells you what stayed. There is nothing you need to do.", '',
-      '- Your own words, in your My Claude folder.',
-      '- Your rules for Claude. Claude still follows them.',
+      '- Your own words and rules, in your My AI folder.') + $still + @(
       '- Anything that was made or changed while the starter was in, such as a new skill.',
       '- Your chats, and what Claude noted from them. The Claude app keeps those.',
-      '- A small record of how things were before the starter, so that nothing of yours is ever mistaken for ours.'))
+      '- A small record of how things were before the starter, so that nothing of yours is ever mistaken for ours.')))
   }
   if ($record) {
     foreach ($n in 'incoming', 'old', 'shipped.txt', 'ours.txt') { [void](Remove-Tree (Join-Path $State $n)) }      # a folder that turns up there later is not ours
@@ -795,14 +822,15 @@ function Do-Undo($given) {
     }
   }
   Say 'REMOVED: the starter.'
-  Say 'KEPT (their own words; Claude still follows them):'; Say-All $kept '  '
+  Say 'KEPT (their own words):'; Say-All $kept '  '
+  if ($points.Count) { Say 'STILL READ MY AI (through a few lines, in this file):'; Say-All $points '  ' }
   if ($record) { Say 'KEPT (the record of how things were before, in case they come back):'; Say "  $State" }
   Left-Alone
   if ($noMark -and -not (Marked $noMark)) { Say "LEFT ALONE: $noMark (it does not carry this setup's mark)" }
   if ($null -ne $found) {
     if (-not (Marked $script:Base)) { Where-Is $found }      # else a new one had to be made just now, for what had to be saved
     else {
-      if ($gone) { Say "NOT FOUND: their earlier My Claude folder, once at $gone. The one there now is new, and holds only what had to be saved." }
+      if ($gone) { Say "NOT FOUND: their earlier My AI folder, once at $gone. The one there now is new, and holds only what had to be saved." }
       Say-All $found 'COULD BE IT, OR A COPY THEY MADE: '
     }
   }
@@ -813,15 +841,19 @@ function Do-Undo($given) {
   if ($gone) {
     $x = "It was not found $LookedIn. If you moved it, your words are still in it."      # what this computer does not show us may still be there
     if (@($found).Count) { $x = 'It could be a folder named above, moved there, or that is a copy. Your words are in the one you moved.' }
-    Say "  Your own My Claude folder is not at $gone any more, and nothing was done to it. $x"
+    Say "  Your own My AI folder is not at $gone any more, and nothing was done to it. $x"
   }
   if (Marked $script:Base) {
-    if ($null -eq $found) { Say "  Your words are in My Claude, at $at. If you want them gone too, drag that folder to the Recycle Bin yourself." }
-    else { Say "  What had to be saved just now is in a new My Claude folder, at $at. If you want it gone too, drag that folder to the Recycle Bin yourself." }
+    if ($null -eq $found) { Say "  Your words are in My AI, at $at. If you want them gone too, drag that folder to the Recycle Bin yourself." }
+    else { Say "  What had to be saved just now is in a new My AI folder, at $at. If you want it gone too, drag that folder to the Recycle Bin yourself." }
   }
   if (-not (Is-LinkAt $Words) -and @(Files-In $Words).Count) {
     $some = ''; if (First-Got 'before_words') { $some = ' Some of them were there before the starter.' }
     Say "  Claude still follows your rules, in $Words. To stop that, drag that folder to the Recycle Bin yourself.$some"
+  }
+  foreach ($x in $points) {
+    $i = $x.IndexOf(': '); if ($x.StartsWith('Claude Code: ')) { continue }
+    Say "  $($x.Substring(0, $i)) still follows your words too. To stop that, ask it to take out the lines between ""My AI: start"" and ""My AI: end"" in $($x.Substring($i + 2))$(if ($mixed -contains $x) { '. Something of your own is written between them: keep that first' })"
   }
   if ($record) { Say "  A small record of how things were before is in $State. If you want it gone too, drag that folder to the Recycle Bin yourself.$(Only-Copies)" }
 }
@@ -832,8 +864,8 @@ $keep = @()
 try {
   for ($i = 0; $i -lt $rest.Count; $i++) {      # take out what goes with any word, keep the rest in order
     $w = [string]$rest[$i]
-    if ($w -eq '--my-claude') { $i++; if ($i -ge $rest.Count) { Fail '--my-claude needs a path after it. Nothing was changed.' }; Named ([string]$rest[$i]) }
-    elseif ($w -eq '--new-my-claude') { if ($verb -ne 'install') { Fail '--new-my-claude goes with install only. Nothing was changed.' }; $script:Fresh = $true }
+    if ($w -eq '--my-ai') { $i++; if ($i -ge $rest.Count) { Fail '--my-ai needs a path after it. Nothing was changed.' }; Named ([string]$rest[$i]) }
+    elseif ($w -eq '--new-my-ai') { if ($verb -ne 'install') { Fail '--new-my-ai goes with install only. Nothing was changed.' }; $script:Fresh = $true }
     else { $keep += $w; if ($w -eq '--put-back' -and $i + 1 -lt $rest.Count) { $i++; $keep += [string]$rest[$i] } }
   }
   switch ($verb) {

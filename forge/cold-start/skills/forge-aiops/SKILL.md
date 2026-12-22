@@ -23,10 +23,10 @@ One file per problem. Quick to write, easy to read, and the starting point for a
 
 Use the first of these that exists. Never make a second one.
 
-1. The `Problem log` folder inside the person's My Claude folder. The Forge starter note, loaded in every chat, says where
+1. The `Problem log` folder inside the person's My AI folder. The Forge starter note, loaded in every chat, says where
    that is.
 2. `~/.claude/aiops/queue/`, or a queue folder their own instructions name.
-3. Neither: make `Problem log` inside `Documents/My Claude`. If that folder is not there either, use `~/.claude/aiops/queue/`.
+3. Neither: make `Problem log` inside `Documents/My AI`. If that folder is not there either, use `~/.claude/aiops/queue/`.
 
 **Match what is there.** If the log already has entries, copy the newest one's name style, number style, fields and status
 words. The format below is for a new log.

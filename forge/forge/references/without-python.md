@@ -483,7 +483,7 @@ These serve the author's own setup. Say in one line that the step was skipped, t
 | Script | What is lost |
 |---|---|
 | `aiops_emit.py`, `next-id.sh` | The entry in a work queue. Tell the person the finding in the chat instead |
-| `rules_sync.py` | Copies of routed rules. Not needed: a rule in `~/.claude/rules/my-claude/` loads by itself |
+| `rules_sync.py` | Copies of routed rules. Not needed: a rule in the My AI file, or in `~/.claude/rules/my-claude/`, loads by itself |
 | `registry_drift.py` | The check that a skills registry matches what is installed |
 | `loop_receipt.py`, `loops.py` | Proof that a Mac background job is loaded and healthy. For a Claude scheduled task, list the scheduled tasks and read its last run |
 | `skilleval.sh` | The overlap-by-meaning score and quality grade. Write `Overlap screen: skipped (tool not here)`; step 5 of `triage_intent.py` covers the main risk |

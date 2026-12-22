@@ -26,7 +26,7 @@ I asked for a quick reply to my landlord. Claude wrote five paragraphs.
 Three sentences I could send as they were.
 
 ## What was going on
-Writing an email about the broken heater, in the My Claude folder.
+Writing an email about the broken heater, in the My AI folder.
 
 ## Happened again
 

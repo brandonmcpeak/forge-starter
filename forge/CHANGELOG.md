@@ -3,6 +3,24 @@ release: core
 ---
 # Changelog
 
+## v1.2.0 — 2026-12-22
+
+- **One core file for every AI tool.** What a person says about themselves, and every rule they approve, goes in one plain file,
+  `AGENTS.md` in their My AI folder (it was called My Claude). It names no tool. Each tool gets a few lines that point to it.
+- **Claude Code, ChatGPT Codex and Google Antigravity** are pointed at that file by a second small script, `connect.sh` and
+  `connect.ps1`. What stands in a tool's own instructions already is kept byte for byte, going in and coming out.
+- **Any AI that lives in an account,** such as Microsoft Copilot Cowork or Claude in a chat, gets one page:
+  `cold-start/any-ai/Forge-Starter.md`. It does the setup talk, the problem log, rules, notes and new skills with nothing installed.
+- **Setup asks which other AI tools they use,** and connects each one. "I use another AI too" does it later.
+- **Five everyday skills,** in every tool and in the one page: plan with me, look it up, sound like me, plan my week, after a call.
+- **More rules to pick from,** ready-made and in plain words: "show me more rules".
+- **An update from 1.1.0 keeps every word.** The older folder keeps its name, and what is written there stays the only copy.
+- **Undo asks one thing more:** whether their AI tools keep following their words, or stop too.
+- **Words written between Forge's own few lines are never lost.** If anyone writes there, all of it goes into My AI, in "Saved from the
+  starter", before those lines are replaced or taken out, and the script says where. An empty instructions file of theirs stays too.
+- **A ZIP for Claude's own skill upload,** `Forge-Starter-Claude-skill.zip`: the same one page, in the folder that upload asks for.
+- **New setups start with three rules** the person can take out: say so when not sure, check before saying done, say so when they seem wrong.
+
 ## v1.1.0 — 2026-12-21
 
 - **The Forge starter:** a folder a person opens in the Claude app, says "set me up", and can undo with one sentence. Mac and

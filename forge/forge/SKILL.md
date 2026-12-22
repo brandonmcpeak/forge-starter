@@ -39,7 +39,7 @@ layer from user intent (or `--layer <name>` flag) and loads
 | Layer | Where it lives | When to use |
 |---|---|---|
 | **hook** | `~/.claude/hooks/<event>.js`, or with no Node a `"type": "prompt"` hook in `~/.claude/settings.json` | Deterministic enforcement: block destructive ops, inject context, gate completion |
-| **rule** | the rule home: `~/.claude/rules/my-claude/<topic>.md`, or `~/.claude/rules-conditional/<topic>.md` where a rule router exists | Declarative constraints the model reads and applies; persistent norms |
+| **rule** | the rule home: "My rules" in the `AGENTS.md` of the person's My AI folder, or `~/.claude/rules/my-claude/<topic>.md` without one, or `~/.claude/rules-conditional/<topic>.md` where a rule router exists | Declarative constraints the model reads and applies; persistent norms |
 | **skill** | `~/.claude/skills/<name>/SKILL.md` | Procedural workflows triggered by intent or `/<command>` |
 | **agent** | `~/.claude/agents/<name>.md` | Specialist sub-agents with scoped tools and context isolation |
 | **mcp** | MCP wrapper skill in `~/.claude/skills/` | Verdict-not-data wrapper around an MCP server's raw output |

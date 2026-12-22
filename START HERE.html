@@ -25,25 +25,34 @@
 </head>
 <body>
 <main>
-<h1>Set up your Claude in about 30 minutes</h1>
-<p>You type three words, then answer a few questions. At the end, Claude knows how you like things and where your files are.</p>
-<p>It also learns. When Claude gets something wrong, say <span class="say">fix it</span>. Claude writes a rule, and you approve it. From then on, new chats in the Code tab on this computer follow that rule. Chats on your phone and in Cowork do not.</p>
+<h1>Set up your AI in about 30 minutes</h1>
+<p>You type three words, then answer a few questions. At the end, your AI knows how you like things and where your files are.</p>
+<p>It also learns. When it gets something wrong, say <span class="say">fix it</span>. It writes a rule, and you approve it. From then on, new chats follow that rule.</p>
+<p>Your answers and rules go in one plain file that belongs to you, not to one app. If you use more than one AI, setup helps you give each of them the same file.</p>
 
 <h2>What you need</h2>
-<p>The <a href="https://claude.com/download">Claude app</a> on a Mac or a Windows PC, signed in with a paid plan.</p>
+<p>The <a href="https://claude.com/download">Claude app</a> on a Mac or a Windows PC, signed in with a paid plan. The steps below are for that app. If you use another AI, see <a href="#other">below</a>.</p>
 
 <h2>Six steps</h2>
 <ol>
-  <li><strong>Unzip it.</strong> On a Mac, double-click the zip file. On Windows, right-click it and choose <strong>Extract All</strong>. If you are reading this inside the zip on Windows, do that first.</li>
+  <li><strong>Unzip it.</strong> On a Mac, double-click the zip file. On Windows, right-click it and choose <strong>Extract All</strong>. If there is a folder with that name already, pick a new name, and don't replace anything. If you are reading this inside the zip on Windows, do that first.</li>
   <li><strong>Open the Claude app</strong> and click <strong>Code</strong> at the top.</li>
   <li><strong>Open this folder there.</strong> Look at the buttons by the box where you type. If one lets you choose where Claude works, choose <strong>Local</strong>. Then click the folder button, choose <strong>Open folder</strong>, and pick the folder called <strong>Forge Starter</strong>. If it asks whether you trust the folder, say yes.</li>
   <li><strong>Check that Claude asks first.</strong> Under the box where you type, one button should say <strong>Manual</strong>. If it says something else, click it and choose <strong>Manual</strong>.</li>
   <li><strong>Type</strong> <span class="say">set me up</span> and press Enter.</li>
-  <li><strong>Click Allow</strong> when a box asks for permission. It asks about a dozen times in all: to run the setup helper, to look for your folders, and to save your notes. On Windows, some boxes have the word <strong>Bypass</strong> in them. That lets this one helper run, and changes no Windows setting.</li>
+  <li><strong>Click Allow</strong> when a box asks for permission. It asks 10 to 25 times in all: to run the setup helper, to look for your folders, and to save your notes. On Windows, some boxes have the word <strong>Bypass</strong> in them. That lets this one helper run, and changes no Windows setting.</li>
 </ol>
 
+<h2 id="other">You use another AI</h2>
+<dl>
+  <dt>ChatGPT Codex, Google Antigravity or Cursor, on this computer</dt>
+  <dd>Open this folder in that app instead, and type <span class="say">set me up</span>.</dd>
+  <dt>Microsoft Copilot, Claude in a chat or in Cowork, ChatGPT in a browser, or Gemini</dt>
+  <dd>These cannot open files on your computer by themselves. Drop <a href="forge/cold-start/any-ai/Forge-Starter.md">this one file</a> into a chat there, and type <span class="say">set me up</span>. It is in this folder, under forge, cold-start, any-ai. Nothing gets installed.</dd>
+</dl>
+
 <h2>Changed your mind?</h2>
-<p>Say <span class="say">undo Forge</span> in any chat in the Code tab. It removes the starter, and keeps your words and a small record of how things were before. Then it tells you where those are. If you want them gone too, drag them to the Trash (on Windows, the Recycle Bin) yourself. Claude does not delete them for you.</p>
+<p>Say <span class="say">undo Forge</span> in a new chat. It removes the starter, and keeps your words and a small record of how things were before. Then it tells you where those are. If you want them gone too, drag them to the Trash (on Windows, the Recycle Bin) yourself. Your AI does not delete them for you.</p>
 
 <h2>If something looks wrong</h2>
 <dl>
@@ -52,7 +61,7 @@
   <dt>Claude says it cannot find something in this folder.</dt>
   <dd>The zip is probably still zipped. Do step 1 again, then open the new folder.</dd>
   <dt>Your computer asks whether Claude may use your Downloads, Desktop, Documents or Pictures folder.</dt>
-  <dd>Say yes each time. Claude has to read this folder, and it looks for the folders you tell it about. Your new My Claude folder goes in Documents. If you say no to Documents, it goes in your home folder.</dd>
+  <dd>Say yes each time. Claude has to read this folder, and it looks for the folders you tell it about. Your new My AI folder goes in Documents. If you say no to Documents, it goes in your home folder.</dd>
   <dt>You clicked No by mistake on a Mac.</dt>
   <dd>Open System Settings, then Privacy &amp; Security, then Files and Folders. Find Claude there and turn the folder on.</dd>
   <dt>A box asks you to install developer tools.</dt>
@@ -62,7 +71,7 @@
   <dt>You closed it halfway.</dt>
   <dd>Open the same folder again and say <span class="say">finish setup</span>.</dd>
 </dl>
-<p class="soft">Nothing in this folder runs by itself. Nothing you write is sent anywhere except to Claude. If iCloud or OneDrive copies your Documents folder, it copies My Claude too.</p>
+<p class="soft">Nothing in this folder runs by itself. The starter sends what you write nowhere. What you type in a chat goes to the AI you type it in, as always. If iCloud or OneDrive copies your Documents folder, it copies My AI too.</p>
 </main>
 </body>
 </html>

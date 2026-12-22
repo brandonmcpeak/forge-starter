@@ -52,6 +52,7 @@ What the cold start can set up for you (all consent-gated, all additive):
 - local-governance templates: an `AGENTS.md` and the `CLAUDE.md` pairing that makes it load
 - eight house rules (git-commit policy, defense-in-depth, asking-and-deciding, and more)
 - a cross-chat handoff skill and a visual decision-surface
+- five everyday skills: plan with me, look it up, sound like me, plan my week, after a call
 - a problem log ("log that") and the step that turns a logged problem into a standing rule ("fix it")
 
 This is the "set up my whole harness, end to end" path. These pieces live in `cold-start/`.
@@ -233,6 +234,7 @@ forge/
     skills/forge-aiops/             # The problem log
     skills/fix-this/                # Turns a logged problem into a standing rule
     skills/handoff/                 # Cross-chat handoff skill
+    skills/plan-with-me/ look-it-up/ sound-like-me/ plan-my-week/ after-a-call/  # Five everyday jobs
     skills/visual-decision-surface/ # Visual decision-surface (with HTML fallback)
     rules-conditional/              # The eight house rules
     templates/                      # CLAUDE.md, AGENTS.md, routing-map, knowledge-map starters

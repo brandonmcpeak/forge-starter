@@ -224,6 +224,7 @@ MAY_BE_ABSENT=(
   "forge/assets/local-setup.txt"
   "forge/references/decision-graduation/estate-overlay.md"
   "forge/references/loop-design/estate-overlay.md"
+  "forge/references/patterns-estate-overlay.md"
 )
 while IFS= read -r ref; do
   [ -z "$ref" ] && continue

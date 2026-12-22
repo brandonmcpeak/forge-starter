@@ -157,11 +157,11 @@ Write the recommendation set to `.forge-intake/state.md` under `## Phase 3`.
    - **Rules** - if the Forge starter is installed, all eight already load by themselves as skills when their moment
      comes: nothing to copy. Otherwise copy `../../../rules-conditional/<name>.md` to `~/.claude/rules-conditional/<name>.md`
      only where that folder exists and something of theirs already points into it (Claude Code never loads it by itself).
-     Where it does not exist, write a short version, under 150 words, to `~/.claude/rules/my-claude/<name>.md`, which
-     loads in every chat. If a same-named file exists, do NOT overwrite - surface it
+     Where it does not exist, write a short version, under 150 words, under "My rules" in the `AGENTS.md` of their My AI folder,
+     or to `~/.claude/rules/my-claude/<name>.md` where there is no such folder. Both load in every chat. If a same-named file exists, do NOT overwrite - surface it
      and ask whether to merge, rename, or skip.
    - **Skills** - if the Forge starter is installed, they are all in it: nothing to copy. Otherwise copy a
-     consent-adopted full skill (`handoff`, `forge-aiops` together with `fix-this`) from
+     consent-adopted full skill (`handoff`, `forge-aiops` together with `fix-this`, any of the five everyday ones) from
      `cold-start/skills/<name>/` into `~/.claude/skills/<name>/`. **Same-name guard (do this BEFORE any
      `cp -R`):** check whether `~/.claude/skills/<name>` already exists as a real directory OR a symlink
      (an adopter may already run their own `handoff`, or an `aiops` that points elsewhere). If it exists,

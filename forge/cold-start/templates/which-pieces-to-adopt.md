@@ -35,7 +35,8 @@ Claude Code loads `~/.claude/rules/**/*.md` in every chat. It never loads `~/.cl
 works when something of yours that always loads, such as your `AGENTS.md`, says when to read each file in it. The eight rules
 come to about 9,000 words, too many for every chat, so use one of these:
 
-- **Short version, always on:** write the part you want, under 150 words, into `~/.claude/rules/my-claude/<name>.md`.
+- **Short version, always on:** write the part you want, under 150 words, under "My rules" in the `AGENTS.md` of your My AI folder, or into
+  `~/.claude/rules/my-claude/<name>.md` if you have no such folder.
 - **Full version, on demand:** copy the file to `~/.claude/rules-conditional/`, and add a trigger plus a plain-path pointer
   for it in the "Operating rules" section of your `AGENTS.md`.
 
@@ -79,6 +80,8 @@ cp <forge>/cold-start/rules-conditional/<name>.md ~/.claude/rules-conditional/<n
 - [ ] **visual-decision-surface** (`../skills/visual-decision-surface/`) - pick the R0 through R4 surface rung, decide
   for-AI vs for-human output, degrade gracefully when no visual MCP is present. The asking rule pairs
   with this. Adopt unless you already run a decision-panel skill.
+- [ ] **plan-with-me, look-it-up, sound-like-me, plan-my-week, after-a-call** (`../skills/`) - five everyday jobs, one page each.
+  Adopt the ones you have no skill for yet.
 - [ ] **forge-aiops** and **fix-this** (`../skills/forge-aiops/`, `../skills/fix-this/`) - the problem log, and the step
   that turns a logged problem into a rule. Adopt the two together. If you already run an issue queue, the log reads and
   matches it.

@@ -12,9 +12,10 @@ After plan-rule completes, scaffold the rule markdown in staging.
 ## Deployment location and load scope (default: router)
 
 > **The rule home.** If `~/.claude/rules-conditional/` exists, this setup has a rule router: the canonical file goes
-> there, with a pointer in its index, exactly as before. If it does not exist, write the rule to
-> `~/.claude/rules/my-claude/<topic>.md`, which Claude Code loads by itself in every new chat; keep it short (under
-> about 150 words), or add `paths:` frontmatter so it loads only with matching files.
+> there, with a pointer in its index, exactly as before. If it does not exist, write the rule under
+> "My rules" in the `AGENTS.md` of the person's My AI folder, which every AI tool they connected reads in each new chat; keep it
+> under 40 words. No My AI folder, or a rule for certain files only: write it to `~/.claude/rules/my-claude/<topic>.md`, which
+> Claude Code loads by itself (under about 150 words, or with `paths:` frontmatter so it loads only with matching files).
 
 **No rule router? Stop here and go to the steps.** The rule needs no `load_scope`, no `release:` tag, no friction log and
 no `[[wikilinks]]`. To load it only with certain files, this is all the frontmatter it needs:

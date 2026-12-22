@@ -31,6 +31,7 @@ compare).
 | `handoff` skill + lite-convention | `../../handoff/` | default-on | already run a handoff skill → surfaced-for-review |
 | visual decision surface bundle | `../../visual-decision-surface/` | default-on | already run a visual/decision-panel skill → surfaced-for-review |
 | `forge-aiops` problem log + `fix-this` | `../../forge-aiops/` + `../../fix-this/` | default-on | already run an `aiops`/issue queue → surfaced-for-review (it reads and matches the log they have, and never starts a second one) |
+| five everyday skills | `../../plan-with-me/`, `../../look-it-up/`, `../../sound-like-me/`, `../../plan-my-week/`, `../../after-a-call/` | surfaced-for-review | has no skill for that job yet → default-on for that one |
 | `link-hint` hook | `../../../hooks/link-hint.js` | surfaced-for-review | works with many files and has Node → default-on; no Node → skip, the `file-references` rule covers it |
 | Obsidian link service | `../../../services/` | surfaced-for-review | keeps notes in Obsidian and has Node → default-on; everyone else → skip |
 | starter global hierarchy | `../../../templates/AGENTS.md.template` + `../../../templates/CLAUDE.md.template` | surfaced-for-review | no AGENTS.md at all → default-on (write the filled instruction file + one-line shim); has AGENTS.md → offer section-merge and shim repair only |

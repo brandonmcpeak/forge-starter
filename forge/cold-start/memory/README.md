@@ -5,7 +5,7 @@ Most agent setups lose everything between sessions. This is the piece that fixes
 small stores plus one habit, and it is deliberately simple so you actually keep it up.
 
 > **Set up by the Forge starter?** You already have both, with nothing to copy. The short-term store is `Working notes.md`
-> in your My Claude folder. The long-term store is Claude's own memory: say "remember that...". The rest of this page
+> in your My AI folder. The long-term store is Claude's own memory: say "remember that...". The rest of this page
 > explains how they work, and how to add them to another project.
 
 ## The two stores

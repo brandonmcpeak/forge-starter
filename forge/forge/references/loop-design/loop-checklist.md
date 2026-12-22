@@ -68,4 +68,4 @@ A loop is not built until every receipt below is pasted into the close-out. A no
 
 ## E · Standing exemption: canned card bodies
 
-A card body rendered by a script from a versioned template may skip the per-fire work-order pipeline when (1) its commands were verified by hand once, (2) the script fills only fixed slots with no free-form model text, and (3) it is re-verified whenever the template changes.
+A card body rendered by a script from a versioned template may skip a review of each fire when (1) its commands were verified by hand once, (2) the script fills only fixed slots with no free-form model text, and (3) it is re-verified whenever the template changes.

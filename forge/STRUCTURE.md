@@ -59,9 +59,11 @@ forge/
       fix-this/                      Turns a logged problem into a standing rule
       visual-decision-surface/       R0-R4 decision surface + graceful degradation
       handoff/                       Cross-chat handoff scaffolder
+      plan-with-me/  look-it-up/  sound-like-me/  plan-my-week/  after-a-call/
+                                     Five everyday jobs, one page each, no scripts
     rules-conditional/             The 8 house rules. The starter build turns each into an on-demand skill
-    always-on/                     The one note the starter loads in every chat
-    home-base/                     The pages a person's My Claude folder starts with
+    always-on/                     The short notes: one for Claude Code, one for other AI tools
+    home-base/                     The pages a person's My AI folder starts with
     starter-folder/                START HERE.html + the instructions at the top of the starter
     memory/                        Working-notes template, how it fits Claude's own memory, optional recall hook
     templates/                     Fill-in scaffolds (CLAUDE.md, AGENTS.md, routing map, knowledge map)
