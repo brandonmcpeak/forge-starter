@@ -1,0 +1,59 @@
+<!-- release: core -->
+<!--
+  WORKING-CONTEXT.md - the short-term memory store (sprint scratchpad).
+
+  Copy this to the root of a project (or a subtree), fill the {{PLACEHOLDER}} slots, and read it at
+  the top of every session. Rewrite it as the work moves. Keep it short: the recall hook injects only
+  the first ~2000 characters, and the sections below are listed in the order it keeps under pressure.
+
+  Delete this comment block and any section you do not need.
+-->
+
+# Working Context
+
+**Last updated:** {{YYYY-MM-DD}}
+**Active branch:** {{branch}}
+**Sprint focus:** {{One or two sentences: the single most important thing in flight right now and why.}}
+
+## Failed approaches (do not retry)
+
+<!-- Highest-priority section: this is what saves a future session the most time. -->
+- {{Thing you tried that did not work, and the one-line reason. Example: "Verbose instructions for
+  process adherence: documented as non-enforcement. Use a hook instead."}}
+
+## Next actions
+
+1. {{The next concrete step, specific enough to start cold.}}
+2. {{The one after that.}}
+
+## Active projects
+
+| Project | Status | Next action |
+|---|---|---|
+| {{name}} | {{one line}} | {{one line}} |
+
+## Active decisions
+
+- {{A decision currently in force that an agent should not relitigate. Example: "Hooks are the primary
+  enforcement layer, not more instructions."}}
+
+## Constraints
+
+- {{A hard limit the work operates under. Example: "Subagents bypass parent hooks."}}
+
+## Plan pins
+
+<!--
+  Fuzzy-resolution surface. Each pin maps a short spoken name to the path of a multi-step plan, so a
+  loose "run the <name> plan" resolves here first, then to the file. This is what makes natural,
+  voice-style prompting land on the right artifact without you typing exact paths. Format:
+    plan-pin: <name> -> <path-to-plan>
+-->
+plan-pin: {{short-name}} -> {{path/to/PLAN_or_INDEX.md}}
+
+## Update rules
+
+- Update this file at the end of any session that changed the strategic picture.
+- Archive completed work to a single summary line; do not let it accumulate.
+- Keep it under ~150 lines so recall stays cheap.
+- If this file is more than 3 days old, verify it before trusting it.

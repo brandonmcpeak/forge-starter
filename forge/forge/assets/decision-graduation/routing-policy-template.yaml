@@ -1,0 +1,26 @@
+# release: core
+# Routing policy template (forge-decision-routing/v1). Two files per decision, beside the manifest:
+#   <decision>.routing.yaml           LIVE: what the domain's runtime reads
+#   <decision>.routing.proposed.yaml  written by an eval build; merged class by class on the operator's yes
+# Every class starts approve-each. Doctrine: forge/references/decision-graduation/method.md.
+
+schema: forge-decision-routing/v1
+manifest: <decision>.manifest.yaml
+build_id: null
+generated_at: <YYYY-MM-DD>
+precedence: [block, escalate, auto_apply]   # fixed; the zone is set before any reviewer runs
+default_route: escalate                     # an unclassed case always goes to the operator
+reviewer:
+  enabled: false                            # wired only after a first graduation
+  allowed_outputs: [note, hold, block]      # it can tighten, never loosen
+  lineage_order: [different-lineage, same-lineage-labelled]
+classes:
+  <class-name>:
+    status: approve-each      # observe | approve-each | shadow | proposed | graduated | demoted | suspended
+    class_hash: <same as the manifest>
+    scope: []                 # graduated: the clients whose cases are in the evidence, nothing wider
+    observed_range: {}        # graduated: {check_name: [min, max]} over the supporting cases
+    policy_hash: null         # graduated: the recommender version it was scored on
+    evidence: null            # graduated: {build_id, n_cards, agreement, wilson_lower_95, harmful, deference, report}
+    approval: null            # graduated: {approved_by, approved_on, fork_ref, build_id}; refused without it
+    history: []               # [{date, from, to, reason}]; demotion and suspension append here

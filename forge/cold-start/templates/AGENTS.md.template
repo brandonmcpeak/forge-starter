@@ -1,0 +1,85 @@
+<!-- release: core -->
+<!--
+  STARTER AGENTS.md for global, project, or subtree instructions.
+
+  AGENTS.md owns the instruction content. For Claude Code, put a sibling CLAUDE.md beside it whose
+  complete body is one line: @AGENTS.md. See wiring-local-governance.md for the load model.
+
+  Copy this file to ~/.claude/AGENTS.md for global instructions, or to a project/subtree root for
+  local instructions. Fill the {{PLACEHOLDER}} slots, remove sections that do not apply, and delete
+  this comment block. Keep local files focused on their subtree. Point to shared conditional rules;
+  do not copy the rule bodies here.
+-->
+---
+# Optional for a repository or subtree. Remove this block from the global file.
+lifecycle:
+  stage: {{pre_live | live}}
+  deploy_boundary: {{commit | merge_to_main | none}}
+---
+
+# {{Global preferences | Project or subtree name}}
+
+{{One or two lines describing the user, organization, project, or scope that changes how the agent
+should work.}}
+
+## Communication rules
+
+- Lead with the outcome, recommendation, or answer.
+- Make each response easy to enter, scan, and resume. Use short sections and one main idea per bullet.
+- Put meaning before identifiers. Write "Homepage layout review (D2)," not "D2 review."
+- Prefer common concrete words, direct active sentences, and one main idea at a time.
+- Keep nuance after the summary. Do not remove necessary context just to be brief.
+- Preserve exact syntax in code, commands, logs, quotations, and API names.
+- {{Add adopter-specific voice or formatting preferences.}}
+
+## Partnership contract
+
+{{State how the agent should disagree, surface friction, and propose durable improvements.}}
+
+Conflict resolution: explicit user instruction > local project instructions > real-time judgment >
+global preferences > skills > conditional rules > defaults.
+
+## Output conventions
+
+- {{File naming and placement convention.}}
+- {{How to signal verified, warning, failure, and work in progress states.}}
+- {{Any audience-specific writing constraint.}}
+
+## Skill awareness
+
+Before a multi-step workflow, check for an installed skill that covers the work. Prefer the skill's
+tested procedure over an improvised workflow.
+
+{{Add the adopter's highest-value intent-to-skill routing lines.}}
+
+## Operating rules (point, do not duplicate)
+
+The shared rules live in `~/.claude/rules-conditional/`. Give each applicable rule a plain-path
+pointer and say when to load it:
+
+- Git cadence, load before commit, push, or merge decisions: `~/.claude/rules-conditional/git-commit-policy.md`
+- {{Trigger and path for another rule.}}
+
+## Canonical paths and routing
+
+- Main work root: `{{ABSOLUTE_PATH}}`
+- Routing map: `{{ABSOLUTE_PATH_OR_PROJECT_RELATIVE_PATH}}`
+
+Use the routing map to resolve informal project names to exact locations. Do not invent path variants.
+
+## Inherits from
+
+<!-- Keep only for a subtree inside a larger instruction hierarchy. -->
+
+| Level | Path | Notes |
+|---|---|---|
+| Parent | `{{../../AGENTS.md}}` | Load before this file. |
+
+## Memory and learning
+
+{{Point to the short-term working context and long-term MEMORY.md index, if adopted. Save durable
+decisions and preferences, not conversation-only state.}}
+
+## Non-negotiables
+
+- {{The few hard limits for this scope. Example: never touch production data; never commit secrets.}}

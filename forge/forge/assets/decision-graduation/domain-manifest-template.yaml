@@ -1,0 +1,100 @@
+# release: core
+# Domain manifest template (forge-decision-manifest/v1). Copy to <domain repo>/config/decision_graduation/
+# <decision>.manifest.yaml, replace every <...>, then:
+#   python3 forge/scripts/decision_graduation.py class-hash --manifest <file>   # paste the hashes in
+#   python3 forge/scripts/decision_graduation.py validate   --manifest <file> --policy <routing file>
+# and COMMIT IT BEFORE THE FIRST REAL DECISION IS LOGGED: that commit is the pre-registration proof.
+# Doctrine: forge/references/decision-graduation/method.md. Schema: domain-manifest.schema.json.
+
+schema: forge-decision-manifest/v1
+domain: <domain>
+decision: <decision-name>
+description: >-
+  <one sentence: what is decided, by whom, proposed by what>
+
+log:
+  path: <path/to/decisions.jsonl>        # relative to repo_root
+  repo_root: ../..                       # relative to this file's folder
+  decision_filter: {field: row_type, in: [decision, null]}
+  annotation_filter: {field: row_type, in: [annotation]}
+  annotation_key: <decision id field>
+  annotation_fields: [outcome, outcome_closed_at, disagreement_label, harm]
+
+roles:                                   # role -> field in YOUR row; nothing in your log is renamed
+  case_id: <id>                          # one decision on one object
+  object_id: <object field>              # e.g. objects.0 for the first item of a list
+  client: <owner / account field>
+  card_id: <sitting id>                  # rows decided in one sitting share it; counts use distinct cards
+  card_position: <order on the card>
+  decided_at: <date>
+  proposed_at: <date>
+  recorded_at: <write-time timestamp>    # compared against the pre-registration commit
+  inputs: <inputs object>                # every value the recommender reads, enough to replay it
+  recommended_action: <structured pick>
+  recommended_amount: <structured amount, or a field that is null when none>
+  policy_hash: <hash of the recommender source + constants, taken at proposal time>
+  operator_action: <what the operator chose, structured>
+  operator_amount: <amount the operator chose>
+  operator_reasoning_verbatim: <the operator's own words, never paraphrased>
+  recommendation_shown: <bool: was the pick visible before the answer>
+  # optional: card_seq, forced, auto_applied, outcome, outcome_closed_at, harm, disagreement_label,
+  # undone, undo_reason, canary, canary_caught, reviewer_action, reviewer_lineage, recommended_<extra>
+
+actions:                                 # the write-tier floor; graduation never goes below it
+  <action-a>: {write_tier: 1, ask_first: false, irreversible: false}
+  <action-b>: {write_tier: 0}
+
+ask_first_rules:                         # cases that are always an ask, whatever their class
+  - name: <too-big>
+    predicate: {ratio: [recommended_amount, inputs.<current size>], op: gt, value: <limit>}
+
+amount_tolerance: {abs: 0.01, rel: 0.0}
+margin_rel_default: 0.10                 # "near the line" = within 10% of a threshold, relative
+
+checks:
+  <check_name>:
+    field: inputs.<path>
+    threshold: <number>
+    pass_when: gte                       # lt | lte | gt | gte
+    margin_rel: 0.10
+
+harm_sentinels:                          # outcome-only predicates; one trip makes a case harmful
+  - name: <sentinel>
+    predicate: {field: outcome.<key>, op: eq, value: <bad value>}
+
+bar: {min_n: <distinct cards>, min_agreement: <0..1>, max_harmful: 0}
+
+deference:                               # without de-bias evidence no class can graduate
+  mode: blind-schedule                   # blind-schedule | canary | none
+  blind_every: 4
+  min_blind: 4
+  max_blind_disagreements: 0
+
+rubber_stamp: {approved_as_proposed_warn: 0.95, empty_reason_warn: 0.80}
+
+trigger:
+  declared_in: <path to the log writer that fires the eval build>
+  unit: distinct card_id
+
+policy:
+  source: <recommender location>
+  replay: <command that prints {case_id, recommended_*, policy_hash} per logged row, or null>
+
+outcome: {annotation_due_days: 28}
+runtime: {check_runner: null, reader: null}   # built with the first graduation, never before
+
+probe_cases:                             # synthetic views: prove no overlap before real data exists
+  - name: <probe>
+    expect_class: <class name or null>
+    view: {recommended_action: <action-a>, inputs: {<path>: <value>}}
+
+classes:                                 # PRE-REGISTERED: written before the first real decision
+  - name: <class-name>
+    defined_at: <YYYY-MM-DD>
+    class_hash: <from class-hash>
+    intended_route: auto-apply           # auto-apply | escalate | operator (a proposal, not a status)
+    why: <one line>
+    predicate:                           # may read inputs.*, recommended_*, object_id, client only
+      all:
+        - {field: recommended_action, op: eq, value: <action-a>}
+        - {not: {in_band: <check_name>}}

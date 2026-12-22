@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- release: core -->
+<!--
+  Hardened launchd agent template for a loop stage (forge loop-design, loop-checklist §B).
+  Fill every {{MARKER}}. Keep exactly ONE trigger block (calendar, interval, or WatchPaths)
+  and delete the others. Install to ~/Library/LaunchAgents/{{LABEL}}.plist; loading it is
+  the operator's step, followed by the receipts in the loop spec's §8.
+  - EnvironmentVariables.PATH is explicit: launchd's default PATH has no Homebrew and can
+    resolve a bare python3 to an older system interpreter than your shell does.
+  - Prefer an absolute interpreter path in ProgramArguments over a bare name.
+  - StandardOutPath / StandardErrorPath are mandatory: a job with no log is unauditable.
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>{{LABEL}}</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>{{ABSOLUTE_INTERPRETER_OR_/bin/bash}}</string>
+    <string>{{ABSOLUTE_RUNNER_PATH}}</string>
+    <!-- runner arguments, if any; the runner must refuse unknown ones -->
+  </array>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+
+  <key>WorkingDirectory</key>
+  <string>{{ABSOLUTE_WORKING_DIRECTORY}}</string>
+
+  <!-- TRIGGER A: clock. A missed slot replays on wake; the runner needs a catch-up guard. -->
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>{{HOUR}}</integer>
+    <key>Minute</key>
+    <integer>{{MINUTE}}</integer>
+  </dict>
+
+  <!-- TRIGGER B: interval (delete A and C if used). The runner needs a single-flight lock.
+  <key>StartInterval</key>
+  <integer>{{SECONDS}}</integer>
+  -->
+
+  <!-- TRIGGER C: file drop (delete A and B if used). Fires on EVERY change in the directory:
+       the script needs a cheap silent no-op path and a nonce check (event-driven-handoff.md).
+  <key>WatchPaths</key>
+  <array>
+    <string>{{ABSOLUTE_WATCHED_DIRECTORY}}</string>
+  </array>
+  <key>ThrottleInterval</key>
+  <integer>5</integer>
+  -->
+
+  <key>RunAtLoad</key>
+  <false/>
+
+  <key>ProcessType</key>
+  <string>Background</string>
+
+  <key>StandardOutPath</key>
+  <string>{{ABSOLUTE_LOG_DIR}}/{{LABEL}}.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>{{ABSOLUTE_LOG_DIR}}/{{LABEL}}.err.log</string>
+</dict>
+</plist>

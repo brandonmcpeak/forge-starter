@@ -1,0 +1,532 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://forge/assets/decision-graduation/domain-manifest.schema.json",
+  "title": "Forge decision-graduation domain manifest",
+  "description": "Declares how ONE domain's own decision log maps onto forge roles, plus its checks, margin bands, harm sentinels, bar, deference guard, write-tier floor, trigger location and pre-registered classes. Lives in the domain's repo at config/decision_graduation/<decision>.manifest.yaml. Doctrine: forge/references/decision-graduation/method.md. Checked by forge/scripts/decision_graduation.py validate (which also checks what JSON Schema cannot: predicate roots, stale class hashes).",
+  "type": "object",
+  "required": [
+    "schema",
+    "domain",
+    "decision",
+    "log",
+    "roles",
+    "actions",
+    "checks",
+    "bar",
+    "deference",
+    "trigger",
+    "classes"
+  ],
+  "properties": {
+    "schema": {
+      "const": "forge-decision-manifest/v1"
+    },
+    "domain": {
+      "type": "string"
+    },
+    "decision": {
+      "type": "string",
+      "description": "the decision this log records, kebab-case"
+    },
+    "description": {
+      "type": "string"
+    },
+    "log": {
+      "type": "object",
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "log file, relative to repo_root"
+        },
+        "repo_root": {
+          "type": "string",
+          "description": "domain repo root, relative to this manifest's folder (default ../..)"
+        },
+        "decision_filter": {
+          "type": "object",
+          "required": [
+            "field",
+            "in"
+          ],
+          "properties": {
+            "field": {
+              "type": "string"
+            },
+            "in": {
+              "type": "array"
+            }
+          }
+        },
+        "annotation_filter": {
+          "type": "object",
+          "required": [
+            "field",
+            "in"
+          ],
+          "properties": {
+            "field": {
+              "type": "string"
+            },
+            "in": {
+              "type": "array"
+            }
+          }
+        },
+        "annotation_key": {
+          "type": "string"
+        },
+        "annotation_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "roles": {
+      "type": "object",
+      "description": "role -> dotted source path in a decision row (a numeric segment indexes a list). Extra pick fields are roles named recommended_<x>.",
+      "required": [
+        "case_id",
+        "object_id",
+        "client",
+        "card_id",
+        "card_position",
+        "decided_at",
+        "proposed_at",
+        "recorded_at",
+        "inputs",
+        "recommended_action",
+        "recommended_amount",
+        "policy_hash",
+        "operator_action",
+        "operator_amount",
+        "operator_reasoning_verbatim",
+        "recommendation_shown"
+      ],
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "actions": {
+      "type": "object",
+      "description": "every action the recommender or operator can take, with its write-tier floor",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "write_tier"
+        ],
+        "properties": {
+          "write_tier": {
+            "type": "integer"
+          },
+          "ask_first": {
+            "type": "boolean"
+          },
+          "irreversible": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ask_first_rules": {
+      "type": "array",
+      "description": "cases that are an ask-first write whatever their class (e.g. a step over the size limit); never auto-applied",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "predicate"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "predicate": {
+            "$ref": "#/definitions/predicate"
+          }
+        }
+      }
+    },
+    "amount_tolerance": {
+      "type": "object",
+      "properties": {
+        "abs": {
+          "type": "number"
+        },
+        "rel": {
+          "type": "number"
+        }
+      }
+    },
+    "margin_rel_default": {
+      "type": "number",
+      "description": "default margin band, relative to the threshold (0.10)"
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "field",
+          "threshold",
+          "pass_when"
+        ],
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "threshold": {
+            "type": "number"
+          },
+          "pass_when": {
+            "enum": [
+              "lt",
+              "lte",
+              "gt",
+              "gte"
+            ]
+          },
+          "margin_rel": {
+            "type": "number"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "harm_sentinels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "predicate"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "predicate": {
+            "$ref": "#/definitions/predicate"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "bar": {
+      "type": "object",
+      "required": [
+        "min_n",
+        "min_agreement",
+        "max_harmful"
+      ],
+      "properties": {
+        "min_n": {
+          "type": "integer",
+          "description": "distinct cards"
+        },
+        "min_agreement": {
+          "type": "number"
+        },
+        "max_harmful": {
+          "type": "integer"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "deference": {
+      "type": "object",
+      "required": [
+        "mode"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "blind-schedule",
+            "canary",
+            "none"
+          ]
+        },
+        "blind_every": {
+          "type": "integer"
+        },
+        "min_blind": {
+          "type": "integer"
+        },
+        "max_blind_disagreements": {
+          "type": "integer"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "rubber_stamp": {
+      "type": "object",
+      "properties": {
+        "approved_as_proposed_warn": {
+          "type": "number"
+        },
+        "empty_reason_warn": {
+          "type": "number"
+        }
+      }
+    },
+    "trigger": {
+      "type": "object",
+      "required": [
+        "declared_in"
+      ],
+      "properties": {
+        "declared_in": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "hash": {
+          "type": "string"
+        },
+        "replay": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "properties": {
+        "annotation_due_days": {
+          "type": "integer"
+        },
+        "keys": {
+          "type": "object"
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "properties": {
+        "check_runner": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reader": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "escalation_boundary": {
+      "type": "object"
+    },
+    "probe_cases": {
+      "type": "array",
+      "description": "synthetic views for the overlap check before any real case exists; never scored",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "view"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "expect_class": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "view": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "classes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "defined_at",
+          "class_hash",
+          "predicate"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "defined_at": {
+            "type": "string"
+          },
+          "class_hash": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{16}$"
+          },
+          "intended_route": {
+            "enum": [
+              "auto-apply",
+              "escalate",
+              "operator"
+            ]
+          },
+          "why": {
+            "type": "string"
+          },
+          "predicate": {
+            "$ref": "#/definitions/predicate"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "predicate": {
+      "description": "Deterministic predicate. Class predicates read only inputs.*, recommended_*, object_id, client; harm sentinels read only outcome.*.",
+      "type": "object",
+      "oneOf": [
+        {
+          "required": [
+            "all"
+          ],
+          "properties": {
+            "all": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/definitions/predicate"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "required": [
+            "any"
+          ],
+          "properties": {
+            "any": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/definitions/predicate"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "required": [
+            "not"
+          ],
+          "properties": {
+            "not": {
+              "$ref": "#/definitions/predicate"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "required": [
+            "in_band"
+          ],
+          "properties": {
+            "in_band": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "required": [
+            "ratio",
+            "op",
+            "value"
+          ],
+          "properties": {
+            "ratio": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "op": {
+              "enum": [
+                "lt",
+                "lte",
+                "gt",
+                "gte",
+                "eq"
+              ]
+            },
+            "value": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "required": [
+            "field",
+            "op"
+          ],
+          "properties": {
+            "field": {
+              "type": "string"
+            },
+            "op": {
+              "enum": [
+                "eq",
+                "ne",
+                "in",
+                "not_in",
+                "lt",
+                "lte",
+                "gt",
+                "gte",
+                "is_null",
+                "not_null"
+              ]
+            },
+            "value": {}
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

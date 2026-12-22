@@ -1,0 +1,24 @@
+<!-- release: core -->
+<!--
+  MEMORY.md - the long-term memory INDEX (one line per entry, never the entry bodies).
+
+  In Claude Code you do not need this file: it keeps its own index at ~/.claude/projects/<project>/memory/MEMORY.md.
+  For a tool with no memory of its own, copy this to memory/MEMORY.md. Each durable fact gets its own sibling file (see
+  memory-entry.template.md); this file is only the table of contents the agent scans to decide which
+  entry is worth opening. Keep bodies OUT of here - the index stays scannable, the files hold the
+  detail.
+
+  Format per line:  - [Title](slug.md) - one-line hook
+  Delete this comment block once you have a real entry or two.
+-->
+
+# Memory index
+
+<!-- user: who you are -->
+- [{{Title}}]({{slug}}.md) - {{one-line hook so a future session knows whether to open it}}
+
+<!-- feedback: corrections and preferences you gave -->
+
+<!-- project: decisions and state with cross-session weight -->
+
+<!-- reference: external resources and system gotchas -->

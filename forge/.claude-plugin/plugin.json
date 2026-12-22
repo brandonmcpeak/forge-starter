@@ -1,0 +1,13 @@
+{
+  "name": "forge",
+  "version": "1.1.0",
+  "description": "Forge: turn what Claude gets wrong into standing rules, and build new skills, rules, helpers and automatic steps. Eleven commands, 19 specialist helpers, and a starter kit that a person who never opens a terminal can set up, use and undo.",
+  "author": {
+    "name": "Forge"
+  },
+  "license": "MIT",
+  "skills": [
+    "./forge",
+    "./cold-start/skills/"
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://forge/assets/decision-graduation/routing-policy.schema.json",
+  "title": "Forge decision-graduation routing policy",
+  "description": "The live state of each class of one domain decision: its status on the trust ladder, the evidence it was scored on, and the operator's approval stamps. routing.yaml is live; routing.proposed.yaml is what an eval build proposes and the operator merges class by class. The domain's runtime reader refuses a graduated class without its stamps. Doctrine: forge/references/decision-graduation/method.md.",
+  "type": "object",
+  "required": [
+    "schema",
+    "manifest",
+    "classes"
+  ],
+  "properties": {
+    "schema": {
+      "const": "forge-decision-routing/v1"
+    },
+    "manifest": {
+      "type": "string",
+      "description": "the manifest file, relative to this file"
+    },
+    "build_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "generated_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "precedence": {
+      "const": [
+        "block",
+        "escalate",
+        "auto_apply"
+      ]
+    },
+    "default_route": {
+      "const": "escalate"
+    },
+    "reviewer": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "allowed_outputs": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "note",
+              "hold",
+              "block"
+            ]
+          }
+        },
+        "lineage_order": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "classes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "status",
+          "class_hash"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "observe",
+              "approve-each",
+              "shadow",
+              "proposed",
+              "graduated",
+              "demoted",
+              "suspended"
+            ]
+          },
+          "class_hash": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "clients whose cases are in the evidence; nothing wider"
+          },
+          "observed_range": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "policy_hash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidence": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "approval": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "approved_by": {
+                "type": "string"
+              },
+              "approved_on": {
+                "type": "string"
+              },
+              "fork_ref": {
+                "type": "string"
+              },
+              "build_id": {
+                "type": "string"
+              }
+            }
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

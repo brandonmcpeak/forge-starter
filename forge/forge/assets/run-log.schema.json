@@ -1,0 +1,57 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://forge/assets/run-log.schema.json",
+  "title": "Forge assessment-instrumented skill run-log line",
+  "description": "Canonical envelope for ONE JSONL line appended to ~/.claude/logs/<skill>-runs.jsonl by an assessment-instrumented skill (Mechanism A). The fields below are UNIVERSAL across all instrumented skills; skill-specific fields go under skill_ext. This is the shared substrate for shadow-mode logging (mode='shadow', would-be result in skill_ext) and for a self-improving agent that reads run-logs.",
+  "type": "object",
+  "required": ["ts", "skill", "operator_verdict"],
+  "additionalProperties": false,
+  "properties": {
+    "ts": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp captured AT WRITE TIME (python datetime.now().isoformat(timespec='seconds') or `date -u`). Never hand-stamped (a gap between UTC frontmatter and local file times once caused false forensics)."
+    },
+    "skill": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "description": "Skill slug. Equals the SKILL.md `name` field AND the log filename stem (<skill>-runs.jsonl)."
+    },
+    "mode": {
+      "type": ["string", "null"],
+      "default": null,
+      "description": "Skill-defined invocation mode (e.g. generate | diagnose | full). null if the skill is single-mode. Shadow-logging uses mode='shadow'."
+    },
+    "primary_metric_before": {
+      "type": ["number", "null"],
+      "default": null,
+      "description": "The skill's single headline metric BEFORE the run (e.g. a quality score). null if the skill has no numeric primary metric or it is not measured pre-run."
+    },
+    "primary_metric_after": {
+      "type": ["number", "null"],
+      "default": null,
+      "description": "The same headline metric AFTER the run. null when not applicable."
+    },
+    "incident": {
+      "type": "object",
+      "description": "Did a guardrail / known failure mode fire during the run.",
+      "required": ["hit"],
+      "additionalProperties": false,
+      "properties": {
+        "hit": { "type": "boolean", "default": false },
+        "note": { "type": "string", "default": "" }
+      }
+    },
+    "operator_verdict": {
+      "type": "string",
+      "enum": ["helped", "neutral", "worse", "unset"],
+      "default": "unset",
+      "description": "The cheapest 'did this actually work' signal: one lightweight end-of-run human verdict. 'unset' is a FIRST-CLASS value: non-response must be graceful, never nagged, and treated as no-signal (not a failure) by the re-assessment gate."
+    },
+    "skill_ext": {
+      "type": "object",
+      "default": {},
+      "description": "Open extension block for skill-specific fields. Example (a writing-review skill): audience, artifact_type, score_before/after, flags. The envelope above is universal; everything skill-specific lives here."
+    }
+  }
+}
